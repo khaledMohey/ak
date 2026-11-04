@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+backend/.venv
+backend/db.sqlite3
+backend/staticfiles
+**/__pycache__
+frontend/node_modules
+frontend/dist

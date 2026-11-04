@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: systemak_db
+    environment:
+      POSTGRES_DB: systemak
+      POSTGRES_USER: systemak
+      POSTGRES_PASSWORD: systemak
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
