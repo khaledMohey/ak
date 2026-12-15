@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, unwrapList } from '../api'
 import Modal from '../components/Modal'
+import { money } from '../dates'
 
 const empty = { name: '', phone: '', email: '', notes: '' }
 
@@ -64,7 +65,7 @@ export default function Clients() {
       <div className="page-header">
         <div>
           <h1>العملاء</h1>
-          <p>إدارة بيانات العملاء وربط مشاريعهم ومدفوعاتهم</p>
+          <p>بيانات العملاء، كشف الحساب، والمستحق اللي لسه محتاج تحصّله</p>
         </div>
         <button className="btn" type="button" onClick={openCreate}>عميل جديد</button>
       </div>
@@ -75,22 +76,33 @@ export default function Clients() {
             <tr>
               <th>الاسم</th>
               <th>الهاتف</th>
-              <th>الإيميل</th>
               <th>مشاريع</th>
-              <th>صيانة</th>
+              <th>مستحق منّه</th>
+              <th>محصّل</th>
+              <th>متأخر</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
-            {items.map((c) => (
+            {[...items]
+              .sort((a, b) => Number(b.amount_due || 0) - Number(a.amount_due || 0))
+              .map((c) => (
               <tr key={c.id}>
                 <td><Link to={`/clients/${c.id}`}>{c.name}</Link></td>
                 <td>{c.phone || '—'}</td>
-                <td>{c.email || '—'}</td>
                 <td>{c.projects_count}</td>
-                <td>{c.maintenance_count}</td>
                 <td>
-                  <div className="actions">
+                  <strong className={Number(c.amount_due) > 0 ? 'due-strong' : ''}>
+                    {money(c.amount_due)}
+                  </strong>
+                </td>
+                <td>{money(c.total_collected)}</td>
+                <td>{Number(c.overdue_installments) > 0 ? (
+                  <span className="badge danger">{money(c.overdue_installments)}</span>
+                ) : '—'}</td>
+                <td>
+                  <div className="actions nowrap">
+                    <Link className="btn secondary" to={`/clients/${c.id}`}>كشف حساب</Link>
                     <button className="btn secondary" type="button" onClick={() => openEdit(c)}>تعديل</button>
                     <button className="btn danger" type="button" onClick={() => remove(c.id)}>حذف</button>
                   </div>

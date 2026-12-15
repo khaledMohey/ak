@@ -688,6 +688,40 @@ button.linkish:hover {
   flex: 1;
 }
 
+.summary-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.summary-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.summary-list > div:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.summary-list span {
+  color: var(--muted);
+}
+
+.summary-list strong {
+  color: var(--brand-night);
+}
+
+.due-strong {
+  color: var(--danger);
+}
+
+a.btn {
+  text-decoration: none;
+}
+
 .actions.nowrap {
   flex-wrap: nowrap;
 }
