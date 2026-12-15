@@ -18,12 +18,13 @@ from apps.notifications.views import (
     NotificationViewSet,
     RunAlertsView,
 )
-from apps.projects.views import ProjectViewSet, ServerRenewalViewSet
+from apps.projects.views import ProjectViewSet, ServerRenewalViewSet, ServerViewSet
 from apps.whatsapp.views import WhatsAppContactViewSet, WhatsAppWebhookView
 
 router = DefaultRouter()
 router.register("clients", ClientViewSet)
 router.register("projects", ProjectViewSet)
+router.register("servers", ServerViewSet)
 router.register("server-renewals", ServerRenewalViewSet)
 router.register("maintenance", MaintenanceContractViewSet)
 router.register("payments", PaymentInstallmentViewSet)

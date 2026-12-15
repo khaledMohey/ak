@@ -625,6 +625,46 @@ label.check input {
   white-space: nowrap;
 }
 
+.panel-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.panel-toolbar h2 {
+  margin: 0;
+}
+
+.inline-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.inline-filter select {
+  width: auto;
+  min-width: 180px;
+}
+
+button.linkish {
+  border: none;
+  background: none;
+  color: var(--brand);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+button.linkish:hover {
+  text-decoration: underline;
+}
+
 .actions.nowrap {
   flex-wrap: nowrap;
 }

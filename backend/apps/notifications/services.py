@@ -130,7 +130,7 @@ def run_daily_alerts():
     # Server renewal payment alerts
     server_projects = (
         Project.objects.filter(server_payment_due_date__lte=today + timedelta(days=7))
-        .select_related("client")
+        .select_related("client", "host_server")
         .prefetch_related("server_renewals")
     )
     for project in server_projects:
@@ -145,6 +145,7 @@ def run_daily_alerts():
             project.client,
             f"تجديد سيرفر متأخر: {project}" if overdue else f"ميعاد تجديد سيرفر قريب: {project}",
             f"العميل: {project.client.name}\n"
+            f"السيرفر: {project.host_server_label or '—'}\n"
             f"{last_line}"
             f"مدة الاشتراك: {project.get_server_billing_cycle_display()}\n"
             f"ميعاد الدفع القادم: {project.server_payment_due_date}",

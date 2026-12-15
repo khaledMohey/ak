@@ -1,12 +1,26 @@
 from django.contrib import admin
 
-from .models import Project, ServerRenewal
+from .models import Project, Server, ServerRenewal
+
+
+@admin.register(Server)
+class ServerAdmin(admin.ModelAdmin):
+    list_display = ("name", "provider", "created_at")
+    search_fields = ("name", "provider", "notes")
 
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ("title", "client", "total_amount", "delivery_date", "status", "server_payment_due_date")
-    list_filter = ("status", "server_billing_cycle")
+    list_display = (
+        "title",
+        "client",
+        "host_server",
+        "total_amount",
+        "delivery_date",
+        "status",
+        "server_payment_due_date",
+    )
+    list_filter = ("status", "server_billing_cycle", "host_server")
     search_fields = ("title", "client__name")
 
 

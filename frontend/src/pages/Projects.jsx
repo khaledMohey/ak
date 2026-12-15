@@ -13,7 +13,7 @@ const empty = {
   total_amount: '',
   delivery_date: '',
   status: 'in_progress',
-  server_provider: '',
+  host_server: '',
   server_billing_cycle: 'yearly',
   last_server_payment_at: '',
   last_server_payment_amount: '',
@@ -24,6 +24,7 @@ const empty = {
 export default function Projects() {
   const [items, setItems] = useState([])
   const [clients, setClients] = useState([])
+  const [servers, setServers] = useState([])
   const [form, setForm] = useState(empty)
   const [editing, setEditing] = useState(null)
   const [open, setOpen] = useState(false)
@@ -32,9 +33,14 @@ export default function Projects() {
   const [error, setError] = useState('')
 
   async function load() {
-    const [projects, clientList] = await Promise.all([api('/projects/'), api('/clients/')])
+    const [projects, clientList, serverList] = await Promise.all([
+      api('/projects/'),
+      api('/clients/'),
+      api('/servers/'),
+    ])
     setItems(unwrapList(projects))
     setClients(unwrapList(clientList))
+    setServers(unwrapList(serverList))
   }
 
   useEffect(() => {
@@ -65,7 +71,7 @@ export default function Projects() {
       total_amount: item.total_amount,
       delivery_date: item.delivery_date || '',
       status: item.status,
-      server_provider: item.server_provider || '',
+      host_server: item.host_server || '',
       server_billing_cycle: item.server_billing_cycle || 'yearly',
       last_server_payment_at: item.last_server_payment_at || '',
       last_server_payment_amount: item.last_server_payment_amount ?? '',
@@ -83,10 +89,12 @@ export default function Projects() {
       client: Number(form.client),
       total_amount: form.total_amount || 0,
       delivery_date: form.delivery_date || null,
+      host_server: form.host_server ? Number(form.host_server) : null,
       last_server_payment_at: form.last_server_payment_at || null,
       last_server_payment_amount: form.last_server_payment_amount === '' ? null : form.last_server_payment_amount,
       server_payment_due_date: form.server_payment_due_date || null,
     }
+    delete body.server_provider
     try {
       if (editing) await api(`/projects/${editing.id}/`, { method: 'PUT', body })
       else await api('/projects/', { method: 'POST', body })
@@ -119,6 +127,7 @@ export default function Projects() {
             <tr>
               <th>المشروع</th>
               <th>العميل</th>
+              <th>السيرفر</th>
               <th>المبلغ</th>
               <th>المتبقي</th>
               <th>التسليم</th>
@@ -133,6 +142,7 @@ export default function Projects() {
               <tr key={p.id}>
                 <td>{p.title}</td>
                 <td>{p.client_name}</td>
+                <td>{p.host_server_label || '—'}</td>
                 <td>{money(p.total_amount)}</td>
                 <td>{money(p.remaining_amount)}</td>
                 <td>{p.delivery_date || '—'}</td>
@@ -190,6 +200,23 @@ export default function Projects() {
               </label>
 
               <div className="form-section">السيرفر والاشتراك</div>
+              <label className="full">
+                السيرفر
+                <select
+                  value={form.host_server}
+                  onChange={(e) => setForm({ ...form, host_server: e.target.value })}
+                >
+                  <option value="">بدون / مش على سيرفر مشترك</option>
+                  {servers.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}{s.provider ? ` — ${s.provider}` : ''}
+                    </option>
+                  ))}
+                </select>
+                <small className="hint">
+                  لو أكتر من مشروع على نفس الجهاز، اختار نفس السيرفر. تقدر تضيف سيرفرات من صفحة اشتراكات السيرفرات.
+                </small>
+              </label>
               <label>
                 آخر مرة العميل دفع
                 <input
@@ -220,10 +247,6 @@ export default function Projects() {
                     <option key={value} value={value}>{label}</option>
                   ))}
                 </select>
-              </label>
-              <label>
-                مزود السيرفر (اختياري)
-                <input value={form.server_provider} onChange={(e) => setForm({ ...form, server_provider: e.target.value })} placeholder="مثال: Hostinger" />
               </label>
               <label className="full">
                 ميعاد الدفع القادم لتجديد السيرفر

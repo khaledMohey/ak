@@ -34,6 +34,26 @@ def advance_by_duration(value: date, duration: str) -> date:
     return add_months(value, DURATION_MONTHS.get(duration, 12))
 
 
+class Server(models.Model):
+    """Physical/shared hosting server that can host multiple client projects."""
+
+    name = models.CharField("اسم السيرفر", max_length=150)
+    provider = models.CharField("المزود", max_length=100, blank=True)
+    notes = models.TextField("ملاحظات", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "سيرفر"
+        verbose_name_plural = "السيرفرات"
+        ordering = ["name"]
+
+    def __str__(self):
+        if self.provider:
+            return f"{self.name} ({self.provider})"
+        return self.name
+
+
 class Project(models.Model):
     class Status(models.TextChoices):
         IN_PROGRESS = "in_progress", "جارٍ"
@@ -55,6 +75,14 @@ class Project(models.Model):
         max_length=20,
         choices=Status.choices,
         default=Status.IN_PROGRESS,
+    )
+    host_server = models.ForeignKey(
+        Server,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="projects",
+        verbose_name="السيرفر",
     )
     server_provider = models.CharField("مزود السيرفر", max_length=100, blank=True)
     server_billing_cycle = models.CharField(
@@ -104,6 +132,12 @@ class Project(models.Model):
     @property
     def server_total_paid(self):
         return sum((r.amount for r in self.server_renewals.all()), Decimal("0"))
+
+    @property
+    def host_server_label(self):
+        if self.host_server_id:
+            return str(self.host_server)
+        return self.server_provider or ""
 
 
 class ServerRenewal(models.Model):

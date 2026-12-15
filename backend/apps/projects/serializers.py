@@ -2,8 +2,30 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Project, ServerRenewal, advance_by_duration
+from .models import Project, Server, ServerRenewal, advance_by_duration
 from .services import add_renewal_to_vault, sync_last_payment
+
+
+class ServerSerializer(serializers.ModelSerializer):
+    projects_count = serializers.IntegerField(source="projects.count", read_only=True)
+    project_titles = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Server
+        fields = [
+            "id",
+            "name",
+            "provider",
+            "notes",
+            "projects_count",
+            "project_titles",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["created_at", "updated_at"]
+
+    def get_project_titles(self, obj):
+        return list(obj.projects.values_list("title", flat=True)[:20])
 
 
 class ProjectSerializer(serializers.ModelSerializer):
@@ -11,6 +33,9 @@ class ProjectSerializer(serializers.ModelSerializer):
     paid_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     remaining_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     server_total_paid = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
+    host_server_name = serializers.CharField(source="host_server.name", read_only=True, default=None)
+    host_server_provider = serializers.CharField(source="host_server.provider", read_only=True, default=None)
+    host_server_label = serializers.CharField(read_only=True)
     last_server_payment_at = serializers.DateField(required=False, allow_null=True)
     last_server_payment_amount = serializers.DecimalField(
         max_digits=12, decimal_places=2, required=False, allow_null=True, min_value=0
@@ -30,6 +55,10 @@ class ProjectSerializer(serializers.ModelSerializer):
             "remaining_amount",
             "delivery_date",
             "status",
+            "host_server",
+            "host_server_name",
+            "host_server_provider",
+            "host_server_label",
             "server_provider",
             "server_billing_cycle",
             "server_payment_due_date",
@@ -68,6 +97,7 @@ class ServerRenewalSerializer(serializers.ModelSerializer):
     project_title = serializers.CharField(source="project.title", read_only=True)
     client = serializers.IntegerField(source="project.client_id", read_only=True)
     client_name = serializers.CharField(source="project.client.name", read_only=True)
+    host_server_label = serializers.CharField(source="project.host_server_label", read_only=True)
 
     class Meta:
         model = ServerRenewal
@@ -77,6 +107,7 @@ class ServerRenewalSerializer(serializers.ModelSerializer):
             "project_title",
             "client",
             "client_name",
+            "host_server_label",
             "paid_at",
             "amount",
             "duration",

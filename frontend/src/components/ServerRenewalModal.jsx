@@ -100,8 +100,8 @@ export default function ServerRenewalModal({ projectId, onClose, onChanged }) {
               <strong><DueBadge date={project.server_payment_due_date} /></strong>
             </div>
             <div className="summary-item">
-              <span>مزود السيرفر</span>
-              <strong>{project.server_provider || '—'}</strong>
+              <span>السيرفر</span>
+              <strong>{project.host_server_label || '—'}</strong>
             </div>
             <div className="summary-item">
               <span>إجمالي اللي دفعه</span>
