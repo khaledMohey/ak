@@ -39,6 +39,9 @@ class Server(models.Model):
 
     name = models.CharField("اسم السيرفر", max_length=150)
     provider = models.CharField("المزود", max_length=100, blank=True)
+    ip_address = models.CharField("IP", max_length=100, blank=True)
+    username = models.CharField("Username", max_length=150, blank=True)
+    password = models.CharField("Password", max_length=255, blank=True)
     notes = models.TextField("ملاحظات", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

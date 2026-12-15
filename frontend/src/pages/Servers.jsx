@@ -9,7 +9,7 @@ import ServerRenewalModal from '../components/ServerRenewalModal'
 const hasSubscription = (p) => p.server_payment_due_date || p.last_server_payment_at || p.host_server
 const dueDays = (p) => daysUntil(p.server_payment_due_date) ?? Infinity
 
-const emptyServer = { name: '', provider: '', notes: '' }
+const emptyServer = { name: '', provider: '', ip_address: '', username: '', password: '', notes: '' }
 
 export default function Servers() {
   const [servers, setServers] = useState([])
@@ -20,6 +20,8 @@ export default function Servers() {
   const [serverForm, setServerForm] = useState(emptyServer)
   const [editingServer, setEditingServer] = useState(null)
   const [serverOpen, setServerOpen] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [visiblePasswords, setVisiblePasswords] = useState({})
   const [error, setError] = useState('')
 
   async function load() {
@@ -53,6 +55,7 @@ export default function Servers() {
   function openCreateServer() {
     setEditingServer(null)
     setServerForm(emptyServer)
+    setShowPassword(false)
     setServerOpen(true)
   }
 
@@ -61,9 +64,17 @@ export default function Servers() {
     setServerForm({
       name: server.name || '',
       provider: server.provider || '',
+      ip_address: server.ip_address || '',
+      username: server.username || '',
+      password: server.password || '',
       notes: server.notes || '',
     })
+    setShowPassword(false)
     setServerOpen(true)
+  }
+
+  function toggleTablePassword(id) {
+    setVisiblePasswords((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
   async function saveServer(e) {
@@ -107,9 +118,11 @@ export default function Servers() {
             <tr>
               <th>اسم السيرفر</th>
               <th>المزود</th>
+              <th>IP</th>
+              <th>Username</th>
+              <th>Password</th>
               <th>عدد المشاريع</th>
               <th>المشاريع</th>
-              <th>ملاحظات</th>
               <th></th>
             </tr>
           </thead>
@@ -122,9 +135,20 @@ export default function Servers() {
                   </button>
                 </td>
                 <td>{s.provider || '—'}</td>
+                <td className="ltr-cell">{s.ip_address || '—'}</td>
+                <td className="ltr-cell">{s.username || '—'}</td>
+                <td className="ltr-cell">
+                  {s.password ? (
+                    <span className="secret-cell">
+                      <span>{visiblePasswords[s.id] ? s.password : '••••••••'}</span>
+                      <button className="btn secondary" type="button" onClick={() => toggleTablePassword(s.id)}>
+                        {visiblePasswords[s.id] ? 'إخفاء' : 'إظهار'}
+                      </button>
+                    </span>
+                  ) : '—'}
+                </td>
                 <td>{s.projects_count}</td>
                 <td>{s.project_titles?.length ? s.project_titles.join('، ') : '—'}</td>
-                <td>{s.notes || '—'}</td>
                 <td>
                   <div className="actions nowrap">
                     <button className="btn secondary" type="button" onClick={() => openEditServer(s)}>تعديل</button>
@@ -251,7 +275,7 @@ export default function Servers() {
         <Modal title={editingServer ? 'تعديل سيرفر' : 'سيرفر جديد'} onClose={() => setServerOpen(false)}>
           <form onSubmit={saveServer}>
             <div className="form-grid">
-              <label className="full">
+              <label>
                 اسم السيرفر
                 <input
                   value={serverForm.name}
@@ -260,13 +284,48 @@ export default function Servers() {
                   required
                 />
               </label>
-              <label className="full">
+              <label>
                 المزود
                 <input
                   value={serverForm.provider}
                   onChange={(e) => setServerForm({ ...serverForm, provider: e.target.value })}
                   placeholder="مثال: Hostinger"
                 />
+              </label>
+              <label className="full">
+                IP
+                <input
+                  className="ltr-input"
+                  value={serverForm.ip_address}
+                  onChange={(e) => setServerForm({ ...serverForm, ip_address: e.target.value })}
+                  placeholder="مثال: 192.168.1.10"
+                  autoComplete="off"
+                />
+              </label>
+              <label>
+                Username
+                <input
+                  className="ltr-input"
+                  value={serverForm.username}
+                  onChange={(e) => setServerForm({ ...serverForm, username: e.target.value })}
+                  placeholder="root"
+                  autoComplete="off"
+                />
+              </label>
+              <label>
+                Password
+                <div className="password-field">
+                  <input
+                    className="ltr-input"
+                    type={showPassword ? 'text' : 'password'}
+                    value={serverForm.password}
+                    onChange={(e) => setServerForm({ ...serverForm, password: e.target.value })}
+                    autoComplete="new-password"
+                  />
+                  <button className="btn secondary" type="button" onClick={() => setShowPassword((v) => !v)}>
+                    {showPassword ? 'إخفاء' : 'إظهار'}
+                  </button>
+                </div>
               </label>
               <label className="full">
                 ملاحظات

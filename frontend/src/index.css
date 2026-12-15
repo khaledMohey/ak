@@ -665,6 +665,29 @@ button.linkish:hover {
   text-decoration: underline;
 }
 
+.ltr-cell,
+.ltr-input {
+  direction: ltr;
+  text-align: left;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.secret-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.password-field {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.password-field input {
+  flex: 1;
+}
+
 .actions.nowrap {
   flex-wrap: nowrap;
 }

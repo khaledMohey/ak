@@ -10,8 +10,8 @@ from .serializers import ProjectSerializer, ServerRenewalSerializer, ServerSeria
 class ServerViewSet(viewsets.ModelViewSet):
     queryset = Server.objects.prefetch_related("projects").all()
     serializer_class = ServerSerializer
-    search_fields = ["name", "provider", "notes"]
-    ordering_fields = ["name", "provider", "created_at"]
+    search_fields = ["name", "provider", "ip_address", "username", "notes"]
+    ordering_fields = ["name", "provider", "ip_address", "created_at"]
 
 
 class ProjectViewSet(viewsets.ModelViewSet):

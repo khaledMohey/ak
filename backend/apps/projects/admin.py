@@ -5,8 +5,8 @@ from .models import Project, Server, ServerRenewal
 
 @admin.register(Server)
 class ServerAdmin(admin.ModelAdmin):
-    list_display = ("name", "provider", "created_at")
-    search_fields = ("name", "provider", "notes")
+    list_display = ("name", "provider", "ip_address", "username", "created_at")
+    search_fields = ("name", "provider", "ip_address", "username", "notes")
 
 
 @admin.register(Project)
